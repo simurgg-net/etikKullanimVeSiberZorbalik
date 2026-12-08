@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BTY.5.4.1 — Siber Zorbalığa Karşı Müdahale Simülasyonu (EK-2)</title>
+  <style>
+    :root {
+      --bg-main: #F4F7FF;
+      --surface: #FFFFFF;
+      --navy: #0F172A;
+      --slate: #334155;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --indigo: #4F46E5;
+      --indigo-dark: #3730A3;
+      --indigo-soft: #EEF2FF;
+      --emerald: #10B981;
+      --emerald-dark: #059669;
+      --emerald-soft: #ECFDF5;
+      --coral: #EF4444;
+      --coral-dark: #DC2626;
+      --coral-soft: #FEF2F2;
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --shadow-card: 0 12px 30px -8px rgba(79, 70, 229, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at top right, #E0E7FF 0%, var(--bg-main) 45%, #ECFDF5 100%);
+      color: var(--navy);
+      font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 20px;
+      line-height: 1.35;
+      overflow: hidden;
+    }
+
+    .app-shell {
+      width: 100vw;
+      height: 100vh;
+      max-width: 1720px;
+      margin: 0 auto;
+      padding: 10px 24px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* Üst 4 Simülasyon Sekmesi */
+    .story-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .story-tab {
+      padding: 9px 16px;
+      background: var(--surface);
+      border: 3px solid #E2E8F0;
+      border-bottom-width: 5px;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      transition: all 0.15s ease;
+      text-align: left;
+    }
+
+    .story-tab:hover {
+      transform: translateY(-2px);
+      border-color: var(--indigo);
+    }
+
+    .story-tab.active {
+      background: linear-gradient(135deg, var(--indigo) 0%, #6366F1 100%);
+      border-color: var(--indigo-dark);
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.38);
+    }
+
+    .story-tab.done {
+      border-color: var(--emerald);
+      border-bottom-color: var(--emerald-dark);
+    }
+
+    .tab-pill {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--slate);
+      flex-shrink: 0;
+    }
+
+    .story-tab.active .tab-pill {
+      background: rgba(255, 255, 255, 0.24);
+      color: #FFFFFF;
+    }
+
+    .story-tab.done .tab-pill {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+    }
+
+    /* Ana Oyun Tahtası */
+    .game-board {
+      flex: 1;
+      min-height: 0;
+      background: var(--surface);
+      border-radius: var(--radius-xl);
+      border: 3px solid #E2E8F0;
+      box-shadow: var(--shadow-card);
+      padding: 12px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+    }
+
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .board-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .board-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .stage-badge {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--indigo);
+      background: var(--indigo-soft);
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .xp-badge {
+      font-size: 17px;
+      font-weight: 900;
+      color: #92400E;
+      background: #FEF3C7;
+      border: 2px solid #FDE68A;
+      padding: 4px 16px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* 1. TAM GENİŞLİK BÜYÜK GÖRSEL ALANI */
+    .full-visual-banner {
+      flex: 1.75;
+      min-height: 220px;
+      max-height: 335px;
+      width: 100%;
+      background: #F8FAFC;
+      border: 3px solid #CBD5E1;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .full-visual-banner.loaded {
+      border-color: #CBD5E1;
+      background: #FFFFFF;
+    }
+
+    .full-visual-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+
+    .full-visual-banner.loaded img {
+      display: block;
+    }
+
+    .full-visual-banner.loaded .img-fallback {
+      display: none;
+    }
+
+    .img-fallback {
+      padding: 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--slate);
+    }
+
+    .img-fallback strong {
+      font-size: 20px;
+      color: var(--indigo);
+    }
+
+    .img-fallback span {
+      font-size: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* 2. 4 KOYULACAK YER (KANIT • ENGEL • ŞİKAYET • DESTEK) */
+    .section-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .section-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--navy);
+    }
+
+    .section-sub {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .drop-slot {
+      background: #F8FAFC;
+      border: 3px dashed #CBD5E1;
+      border-radius: 18px;
+      padding: 9px 14px;
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .drop-slot:hover, .drop-slot.drag-over {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: translateY(-2px);
+    }
+
+    .drop-slot.filled {
+      border-style: solid;
+      border-color: var(--indigo);
+      border-bottom-width: 5px;
+      background: #FFFFFF;
+    }
+
+    .drop-slot.correct {
+      border-color: var(--emerald);
+      border-bottom-color: var(--emerald-dark);
+      background: var(--emerald-soft);
+    }
+
+    .drop-slot.wrong {
+      border-color: var(--coral);
+      border-bottom-color: var(--coral-dark);
+      background: var(--coral-soft);
+    }
+
+    .slot-top {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drop-slot.correct .slot-top { color: var(--emerald-dark); }
+    .drop-slot.wrong .slot-top { color: var(--coral-dark); }
+
+    .slot-empty {
+      font-size: 17px;
+      font-weight: 800;
+      color: #94A3B8;
+      text-align: center;
+      margin: auto 0;
+    }
+
+    .slot-value {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.22;
+    }
+
+    /* 3. HİKAYEYE GÖRE SEÇENEK KARTLARI */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .option-card {
+      background: #FFFFFF;
+      border: 3px solid #E2E8F0;
+      border-bottom-width: 5px;
+      border-radius: 18px;
+      padding: 9px 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+
+    .option-card:hover:not(.used) {
+      border-color: var(--indigo);
+      background: var(--indigo-soft);
+      transform: translateY(-2px);
+    }
+
+    .option-card:active:not(.used) {
+      transform: translateY(1px);
+    }
+
+    .option-card.used {
+      opacity: 0.35;
+      cursor: not-allowed;
+      background: #F1F5F9;
+      border-bottom-width: 3px;
+    }
+
+    .opt-bubble {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--indigo-soft);
+      color: var(--indigo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* Alt Kontrol Çubuğu */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 3px;
+      flex-shrink: 0;
+    }
+
+    .bottom-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn-ghost {
+      padding: 9px 20px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: 16px;
+      border: 2px solid #CBD5E1;
+      border-bottom-width: 4px;
+      background: #FFFFFF;
+      color: var(--slate);
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+
+    .placed-counter {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    .feedback-box {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 14px;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.error {
+      background: var(--coral-soft);
+      color: var(--coral-dark);
+      border: 2px solid var(--coral);
+    }
+    .feedback-box.success {
+      background: var(--emerald-soft);
+      color: var(--emerald-dark);
+      border: 2px solid var(--emerald);
+    }
+
+    .btn-primary-game {
+      padding: 10px 28px;
+      font-size: 20px;
+      font-weight: 900;
+      border-radius: 16px;
+      border: none;
+      border-bottom: 5px solid var(--emerald-dark);
+      background: var(--emerald);
+      color: #FFFFFF;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3);
+      transition: all 0.14s ease;
+    }
+
+    .btn-primary-game:hover {
+      background: var(--emerald-dark);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Üst 4 Simülasyon Sekmesi -->
+    <nav id="storyNav" class="story-nav"></nav>
+
+    <!-- Ana Oyun Tahtası -->
+    <main class="game-board">
+      <div class="board-top">
+        <div class="board-title-wrap">
+          <div id="boardTitle" class="board-title"></div>
+          <div id="stageBadge" class="stage-badge"></div>
+        </div>
+        <div id="xpBadge" class="xp-badge">⭐ 0 / 4 Görev Tamam</div>
+      </div>
+
+      <!-- 1. TAM GENİŞLİK BÜYÜK GÖRSEL ALANI -->
+      <section id="visualBanner" class="full-visual-banner" onclick="document.getElementById('pickerInput').click()">
+        <img id="sceneImg" alt="Simülasyon Sahne Görseli" />
+        <div class="img-fallback">
+          <strong id="fallbackName">Görsel bekleniyor</strong>
+          <span>Aynı klasörde yoksa buraya tıklayıp görseli seçebilirsin</span>
+        </div>
+        <input type="file" id="pickerInput" accept="image/*" style="display:none" onchange="onPickImage(event)" />
+      </section>
+
+      <!-- 2. SABİT 4 KOYULACAK YER (KANIT • ENGEL • ŞİKAYET • DESTEK) -->
+      <div>
+        <div class="section-row-head">
+          <div class="section-title">4 Koyulacak Yer (Kanıt → Engel → Şikayet → Destek)</div>
+          <div class="section-sub">Tıkla veya sürükle • Çıkarmak için kutuya dokun</div>
+        </div>
+        <div id="slotsGrid" class="slots-grid"></div>
+      </div>
+
+      <!-- 3. HİKAYEYE GÖRE SEÇENEK KARTLARI -->
+      <div>
+        <div class="section-row-head">
+          <div class="section-title">Seçenekler</div>
+          <div class="section-sub">Tuzak hamlelere dikkat et!</div>
+        </div>
+        <div id="optionsGrid" class="options-grid"></div>
+      </div>
+
+      <!-- Alt Çubuk -->
+      <footer class="bottom-bar">
+        <div class="bottom-left">
+          <button class="btn-ghost" onclick="resetCurrentStory()">Sıfırla</button>
+          <span id="placedCounter" class="placed-counter">0 / 4 Yerleştirildi</span>
+        </div>
+
+        <div id="feedbackBox" class="feedback-box"></div>
+
+        <button class="btn-primary-game" onclick="checkAnswers()">Kontrol Et ✓</button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const FIXED_SLOTS = [
+      "1. KANIT",
+      "2. ENGEL",
+      "3. ŞİKAYET",
+      "4. DESTEK"
+    ];
+
+    const storiesData = [
+      {
+        id: 0,
+        tabTitle: "Simülasyon 1: Özel Mesaj",
+        pill: "1. Aşama",
+        stageInfo: "1. Aşama • Öğretmen Yapar",
+        title: "Simülasyon 1: Özel Mesajda Hakaret ve Küçük Düşürme",
+        imageSrc: "özeldenrahatsızetme.jpeg",
+        options: [
+          { id: "s1_1", icon: "📸", text: "Hakaret mesajlarının ekran görüntüsünü al", slotIndex: 0 },
+          { id: "s1_2", icon: "🚫", text: "Kötü mesaj atan kullanıcıyı engelle", slotIndex: 1 },
+          { id: "s1_3", icon: "🚩", text: "“Zorbalık / Hakaret” gerekçesiyle şikayet et", slotIndex: 2 },
+          { id: "s1_4", icon: "🏫", text: "Sınıf Öğretmeni / Okul Rehberlik Servisine bildir", slotIndex: 3 },
+          { id: "s1_t1", icon: "😡", text: "Kızgın cevap yazıp karşılık ver", slotIndex: -1, trapMsg: "Dur! Kızgın cevap yazarsan kavga ve zorbalık büyür." },
+          { id: "s1_t2", icon: "🗑️", text: "Sohbeti hemen sil ve gizle", slotIndex: -1, trapMsg: "Dur! Sohbeti hemen silersen elindeki kanıt kaybolur." }
+        ]
+      },
+      {
+        id: 1,
+        tabTitle: "Simülasyon 2: Sahte Hesap",
+        pill: "2. Aşama",
+        stageInfo: "2. Aşama • Birlikte Yapalım",
+        title: "Simülasyon 2: BöteGram'da Sahte Hesap (@ayse_5a_resmi)",
+        imageSrc: "fakeayşe.jpeg",
+        options: [
+          { id: "s2_1", icon: "📸", text: "Sahte profilin ve gönderilen mesajların ekran görüntüsünü al", slotIndex: 0 },
+          { id: "s2_2", icon: "🚫", text: "Sahte hesabı engelle ve mesaj isteğini reddet", slotIndex: 1 },
+          { id: "s2_3", icon: "🚩", text: "“Sahte Hesap / Kimliğe Bürünme” gerekçesiyle şikayet et", slotIndex: 2 },
+          { id: "s2_4", icon: "👨‍👩‍👧", text: "Anne-Baba ve Platform Desteği ile iletişime geç", slotIndex: 3 },
+          { id: "s2_t1", icon: "💬", text: "Sahte hesaba kızgın cevap yazıp tehdit et", slotIndex: -1, trapMsg: "Dur! Sahte hesapla tartışmaya girmek güvenli değildir." },
+          { id: "s2_t2", icon: "🗑️", text: "Kanıt almadan mesaj isteğini hemen sil", slotIndex: -1, trapMsg: "Dur! Kanıt almadan silersen hesabın kapatılması zorlaşır." }
+        ]
+      },
+      {
+        id: 2,
+        tabTitle: "Simülasyon 3: Bilgi İfşası",
+        pill: "3. Aşama (1)",
+        stageInfo: "3. Aşama • Öğrenci Yapar 1",
+        title: "Simülasyon 3: Kişisel Bilgi İfşası (Adres ve Telefon)",
+        imageSrc: "ayşeninadre.jpeg",
+        options: [
+          { id: "s3_1", icon: "📸", text: "Forum paylaşımının ekran görüntüsünü al", slotIndex: 0 },
+          { id: "s3_2", icon: "🚫", text: "Paylaşımı yapan kullanıcıyı engelle", slotIndex: 1 },
+          { id: "s3_3", icon: "🚩", text: "“Kişisel Bilgi İfşası” gerekçesiyle şikayet et", slotIndex: 2 },
+          { id: "s3_4", icon: "📞", text: "Anne-Baba ve BTK Alo 120 hattına bildir", slotIndex: 3 },
+          { id: "s3_t1", icon: "😡", text: "Forumun altına kızgın cevap yaz", slotIndex: -1, trapMsg: "Dur! Yorum yazmak paylaşımı daha görünür hale getirir ve kavgayı büyütür." },
+          { id: "s3_t2", icon: "🗑️", text: "Kanıt almadan sohbeti/sayfayı hemen kapatıp sil", slotIndex: -1, trapMsg: "Dur! Önce kanıtı kaydetmezsen bildirimin eksik kalır." }
+        ]
+      },
+      {
+        id: 3,
+        tabTitle: "Simülasyon 4: Yapay Zekâ",
+        pill: "3. Aşama (2)",
+        stageInfo: "3. Aşama • Öğrenci Yapar 2",
+        title: "Simülasyon 4: Yapay Zekâ ile Sahte Görsel ve Ses Kaydı",
+        imageSrc: "yapayzekalıayşe.jpeg",
+        options: [
+          { id: "s4_1", icon: "📸", text: "Sahte içeriğin ve paylaşımın ekran görüntüsünü al", slotIndex: 0 },
+          { id: "s4_2", icon: "🚫", text: "Paylaşan hesabı engelle ve içeriği yayma", slotIndex: 1 },
+          { id: "s4_3", icon: "🚩", text: "“Yapay Zekâ ile Sahte İçerik” gerekçesiyle şikayet et", slotIndex: 2 },
+          { id: "s4_4", icon: "👨‍👩‍👧", text: "Anne-Baba ve Platform Desteği ile durumu paylaş", slotIndex: 3 },
+          { id: "s4_t1", icon: "💬", text: "Paylaşımın altına tartışma yorumu yaz", slotIndex: -1, trapMsg: "Dur! Paylaşımın altına yorum yazmak etkileşimi artırır ve tartışmayı büyütür." },
+          { id: "s4_t2", icon: "🙈", text: "Görmezden gel ve hiçbir şey yapma", slotIndex: -1, trapMsg: "Dur! Görmezden gelirsen sahte içerik sınıfta yayılmaya devam eder." }
+        ]
+      }
+    ];
+
+    let currentStoryIdx = 0;
+    const state = storiesData.map(() => ({
+      placed: [null, null, null, null],
+      customSrc: null,
+      checked: false,
+      completed: false
+    }));
+
+    function renderNav() {
+      const nav = document.getElementById("storyNav");
+      nav.innerHTML = storiesData.map((s, i) => {
+        const st = state[i];
+        return `
+          <button class="story-tab ${i === currentStoryIdx ? "active" : ""} ${st.completed ? "done" : ""}" onclick="selectStory(${i})">
+            <span>${s.tabTitle}</span>
+            <span class="tab-pill">${st.completed ? "✓ Tamam" : s.pill}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderBoard() {
+      renderNav();
+      const story = storiesData[currentStoryIdx];
+      const st = state[currentStoryIdx];
+
+      const doneTotal = state.filter(x => x.completed).length;
+      document.getElementById("xpBadge").textContent = `⭐ ${doneTotal} / ${storiesData.length} Simülasyon Tamam`;
+      document.getElementById("boardTitle").textContent = story.title;
+      document.getElementById("stageBadge").textContent = story.stageInfo;
+      document.getElementById("fallbackName").textContent = `Dosya: ${story.imageSrc}`;
+
+      const banner = document.getElementById("visualBanner");
+      const img = document.getElementById("sceneImg");
+      banner.classList.remove("loaded");
+      img.onload = () => banner.classList.add("loaded");
+      img.onerror = () => banner.classList.remove("loaded");
+      img.src = st.customSrc || encodeURI(story.imageSrc);
+
+      document.getElementById("slotsGrid").innerHTML = FIXED_SLOTS.map((label, sIdx) => {
+        const optId = st.placed[sIdx];
+        const opt = optId ? story.options.find(o => o.id === optId) : null;
+        let cls = "";
+        let tag = "";
+        if (opt) {
+          cls = "filled";
+          if (st.checked) {
+            if (opt.slotIndex === sIdx) {
+              cls += " correct";
+              tag = "✓ Doğru";
+            } else {
+              cls += " wrong";
+              tag = "✕ Tekrar";
+            }
+          } else {
+            tag = "Çıkar ✕";
+          }
+        }
+        return `
+          <div class="drop-slot ${cls}"
+               onclick="handleSlotClick(${sIdx})"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="handleDrop(event, ${sIdx}, this)">
+            <div class="slot-top">
+              <span>${label}</span>
+              <span>${tag}</span>
+            </div>
+            ${opt
+              ? `<div class="slot-value">${opt.icon} ${opt.text}</div>`
+              : `<div class="slot-empty">+ Buraya Koy</div>`
+            }
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("optionsGrid").innerHTML = story.options.map(opt => {
+        const used = st.placed.includes(opt.id);
+        return `
+          <button class="option-card ${used ? "used" : ""}"
+                  draggable="${!used}"
+                  ondragstart="event.dataTransfer.setData('text/plain', '${opt.id}')"
+                  onclick="handleOptionClick('${opt.id}')">
+            <div class="opt-bubble">${opt.icon}</div>
+            <div>${opt.text}</div>
+          </button>
+        `;
+      }).join("");
+
+      const filled = st.placed.filter(Boolean).length;
+      document.getElementById("placedCounter").textContent = `${filled} / 4 Yerleştirildi`;
+    }
+
+    function onPickImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        state[currentStoryIdx].customSrc = ev.target.result;
+        renderBoard();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectStory(idx) {
+      currentStoryIdx = idx;
+      hideFeedback();
+      renderBoard();
+    }
+
+    function showFeedback(msg, type) {
+      const box = document.getElementById("feedbackBox");
+      box.className = `feedback-box show ${type}`;
+      box.textContent = msg;
+    }
+
+    function hideFeedback() {
+      const box = document.getElementById("feedbackBox");
+      box.className = "feedback-box";
+      box.textContent = "";
+    }
+
+    function handleOptionClick(optId) {
+      const story = storiesData[currentStoryIdx];
+      const st = state[currentStoryIdx];
+      if (st.placed.includes(optId)) return;
+      const opt = story.options.find(o => o.id === optId);
+      if (!opt) return;
+
+      if (opt.slotIndex === -1) {
+        showFeedback(opt.trapMsg, "error");
+        return;
+      }
+
+      const emptyIdx = st.placed.findIndex(x => x === null);
+      if (emptyIdx === -1) {
+        showFeedback("4 kutu da dolu! Değiştirmek istediğin kutuya tıklayıp çıkarabilirsin.", "error");
+        return;
+      }
+
+      st.placed[emptyIdx] = optId;
+      st.checked = false;
+      hideFeedback();
+      renderBoard();
+    }
+
+    function handleSlotClick(sIdx) {
+      const st = state[currentStoryIdx];
+      if (st.placed[sIdx] !== null) {
+        st.placed[sIdx] = null;
+        st.checked = false;
+        st.completed = false;
+        hideFeedback();
+        renderBoard();
+      }
+    }
+
+    function handleDrop(e, sIdx, el) {
+      e.preventDefault();
+      el.classList.remove("drag-over");
+      const optId = e.dataTransfer.getData("text/plain");
+      const story = storiesData[currentStoryIdx];
+      const st = state[currentStoryIdx];
+      const opt = story.options.find(o => o.id === optId);
+      if (!opt || st.placed.includes(optId)) return;
+
+      if (opt.slotIndex === -1) {
+        showFeedback(opt.trapMsg, "error");
+        return;
+      }
+
+      st.placed[sIdx] = optId;
+      st.checked = false;
+      hideFeedback();
+      renderBoard();
+    }
+
+    function checkAnswers() {
+      const story = storiesData[currentStoryIdx];
+      const st = state[currentStoryIdx];
+      if (st.placed.includes(null)) {
+        showFeedback("Önce 4 kutuyu da doldurmalısın!", "error");
+        return;
+      }
+      st.checked = true;
+      const ok = st.placed.every((id, idx) => {
+        const opt = story.options.find(o => o.id === id);
+        return opt && opt.slotIndex === idx;
+      });
+
+      if (ok) {
+        st.completed = true;
+        showFeedback("Harikasın! Kanıt, Engel, Şikayet ve Destek adımlarını doğru sırayla tamamladın! ⭐", "success");
+      } else {
+        st.completed = false;
+        showFeedback("Kırmızı kutulardaki adımların sırasını tekrar kontrol edelim!", "error");
+      }
+      renderBoard();
+    }
+
+    function resetCurrentStory() {
+      const st = state[currentStoryIdx];
+      st.placed = [null, null, null, null];
+      st.checked = false;
+      st.completed = false;
+      hideFeedback();
+      renderBoard();
+    }
+
+    renderBoard();
+  </script>
+</body>
+</html>
